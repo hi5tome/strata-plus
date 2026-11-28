@@ -23,7 +23,7 @@ struct SPChannel: Codable, Equatable, Identifiable {
 @MainActor
 final class StrataPlusSync: ObservableObject {
     static let shared = StrataPlusSync()
-    static let defaultChannel = "https://raw.githubusercontent.com/guestwho3825/gta5-ios-dotnet/gamemenu/version.json"
+    static let defaultChannel = "https://raw.githubusercontent.com/hi5tome/strata-plus/gamemenu/version.json"
     private static let channelsKey = "StrataPlusChannels", autoKey = "StrataPlusAutoSync"
 
     @Published var channels: [SPChannel] = []

@@ -62,7 +62,7 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), the retained [LiveContaine
 ## Strata+ (by hihellohejo)
 
 This branch adds Strata+ on top of Strata 4.0 (all in `LiveContainerSwiftUI/StrataPlus/`):
-- **Claude connector**: links Strata to the Strata Relay (`relay` branch), so Claude can read status and logs and run whitelisted actions from a Claude chat.
+- **Claude connector**: links Strata to the Strata Relay (`relay` branch of hi5tome/strata-plus), so Claude can read status and logs and run whitelisted actions from a Claude chat.
 - **Tweak updates**: version.json channels; newer tweaks are installed into the Tweaks folders and signed before launch.
 - **Game logs**: GameMenu/EggMenu logs collected in `Documents/GameMenuLogs`.
 Built by `.github/workflows/strataplus.yml`; output goes to the `strata-builds` branch. Licensed AGPL-3.0 like Strata.

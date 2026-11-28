@@ -1,0 +1,61 @@
+name: Build Strata+
+
+on:
+  push:
+    branches: [strata-plus]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Bundled dependencies
+        run: python3 Scripts/fetch-bundled-dependencies.py
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -version | tee build.log
+          xcodebuild -project LiveContainer.xcodeproj -scheme LiveContainer -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath dd \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee -a build.log | grep -E "error:|warning: .*StrataPlus|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" build.log
+      - name: Package Strata+ (official Strata 4.0 SideStore IPA with the rebuilt LiveContainerSwiftUI)
+        run: |
+          set -e
+          APP=$(find dd/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          FW="$APP/Frameworks/LiveContainerSwiftUI.framework"
+          [ -f "$FW/LiveContainerSwiftUI" ] || FW=$(find dd/Build/Products/Release-iphoneos -name LiveContainerSwiftUI.framework -type d | head -1)
+          echo "framework: $FW"
+          git fetch --depth 1 origin strata-base
+          git show origin/strata-base:Strata-4_0_SideStore.ipa > base.ipa
+          mkdir pkg && cd pkg && unzip -q ../base.ipa && cd ..
+          T=pkg/Payload/LiveContainer.app/Frameworks/LiveContainerSwiftUI.framework
+          cp "$FW/LiveContainerSwiftUI" "$T/LiveContainerSwiftUI"
+          for f in "$FW"/*; do b=$(basename "$f"); [ "$b" = "_CodeSignature" ] || cp -R "$f" "$T/"; done
+          rm -rf "$T/_CodeSignature"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Strata+" pkg/Payload/LiveContainer.app/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :StrataPlusVersion string 1.0" pkg/Payload/LiveContainer.app/Info.plist || true
+          (cd pkg && zip -qr ../Strata-Plus.ipa Payload -x "._*" -x ".DS_Store")
+          shasum -a 256 Strata-Plus.ipa | tee -a build.log
+      - name: Publish to strata-builds branch
+        if: always()
+        run: |
+          set -e
+          mkdir out && cp build.log out/ 2>/dev/null || echo "no log" > out/build.log
+          tail -c 3000000 out/build.log > out/build-tail.log; rm out/build.log
+          grep -E "error:" -A3 out/build-tail.log | head -400 > out/errors.txt || true
+          [ -f Strata-Plus.ipa ] && cp Strata-Plus.ipa out/
+          echo "${{ github.sha }} ${{ job.status }} $(date -u)" > out/STATUS
+          cd out && git init -q -b strata-builds && git add -A
+          git -c user.name=hihellohejo -c user.email=hihellohejo@users.noreply.github.com commit -qm "Strata+ build ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" strata-builds

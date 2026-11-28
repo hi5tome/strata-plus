@@ -1,7 +1,11 @@
 {
-  "version": "2.2",
-  "build": 22,
+  "name": "GameMenu Universal",
+  "version": "2.3",
+  "build": 23,
   "url": "https://raw.githubusercontent.com/guestwho3825/gta5-ios-dotnet/gamemenu/GameMenu.dylib",
-  "sha256": "49a0cf29453a83f7c6058ef2ed3cf56ac7a1f415bd90ecd365d4afdcbe8655f3",
-  "notes": "Auto-update added. Solar Smash super weapons fixed."
+  "sha256": "78d77a99afeb426eebdfc186552d0e0906449acc90e5a5f59ab0e4d9a9e8dbf1",
+  "file": "GameMenu.dylib",
+  "marker": "GameMenu Universal",
+  "replaces": ["GameMenu 1.", "NoAds 1.0 by hihellohejo"],
+  "notes": "Logs now go to Strata+ (and Claude)."
 }

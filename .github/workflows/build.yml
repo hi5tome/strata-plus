@@ -1,0 +1,29 @@
+name: Xcode - Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs: 
+      release:
+    name: Publish IPA
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    needs: [build]
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.build.outputs.artifact }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.build.outputs.artifact2 }}
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: nightly
+          name: strata-plus nightly
+          prerelease: true
+          body: "Built from ${{ github.sha }}. Now Playing fix: lock screen / Control Center controls for Spotify etc."
+          files: |
+            ${{ needs.build.outputs.artifact }}
+            ${{ needs.build.outputs.artifact2 }}
